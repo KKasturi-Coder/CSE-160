@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Assignment 1: Painting</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background-color: #f0f0f0; }
+        canvas { background-color: black; display: block; margin-bottom: 10px; }
+        .controls { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .row { margin-bottom: 10px; }
+        label { display: inline-block; width: 120px; }
+    </style>
+  </head>
+  <body onload="main()">
+    <canvas id="webgl" width="400" height="400">
+      Please use a browser that supports "canvas"
+    </canvas>
+
+    <div class="controls">
+        <div class="row">
+            <button id="clearButton">Clear Canvas</button>
+            <button id="picButton">Draw Picture</button>
+        </div>
+
+        <div class="row">
+            <strong>Drawing Mode:</strong>
+            <button id="pointButton">Squares</button>
+            <button id="triButton">Triangles</button>
+            <button id="circleButton">Circles</button>
+        </div>
+
+        <div class="row">
+            <strong>Shape Color:</strong><br>
+            Red <input type="range" min="0" max="100" value="100" id="redSlide">
+            Green <input type="range" min="0" max="100" value="0" id="greenSlide">
+            Blue <input type="range" min="0" max="100" value="0" id="blueSlide">
+            Opacity <input type="range" min="0" max="100" value="100" id="alphaSlide"> (Awesomeness!)
+        </div>
+
+        <div class="row">
+            Shape Size <input type="range" min="5" max="40" value="20" id="sizeSlide">
+            (Circles) Segment Count <input type="range" min="3" max="50" value="10" id="segSlide">
+        </div>
+    </div>
+    <p><strong>Awesomeness Note:</strong> I implemented Alpha Blending (Transparency) via a 4th slider to allow for overlapping watercolor effects.</p>
+
+    <p><strong>Original Sketch Reference:</strong></p>
+    <img src="my_sketch.JPG" width="300" alt="Hand-drawn reference sketch">
+
+    <script src="lib/webgl-utils.js"></script>
+    <script src="lib/webgl-debug.js"></script>
+    <script src="lib/cuon-utils.js"></script>
+    <script src="asg1.js"></script>
+  </body>
+</html>
