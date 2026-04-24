@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSE160 Asgn2 - Cat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 16px;
+      background: #f6f7fb;
+      color: #222;
+    }
+
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: 22px;
+    }
+
+    #webgl {
+      border: 1px solid #888;
+      background: #ffffff;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 360px));
+      gap: 10px 18px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    input[type="range"] {
+      width: 190px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    button {
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Assignment 2: 3D Cat</h1>
+
+  <canvas id="webgl" width="700" height="500">
+    Your browser does not support canvas.
+  </canvas>
+
+  <div class="controls">
+    <label>
+      Global Rotation
+      <input id="globalRotate" type="range" min="-180" max="180" value="20" />
+    </label>
+
+    <label>
+      Hip (upper leg)
+      <input id="hipAngle" type="range" min="-60" max="60" value="10" />
+    </label>
+
+    <label>
+      Knee (lower leg)
+      <input id="kneeAngle" type="range" min="-90" max="90" value="-20" />
+    </label>
+
+    <label>
+      Paw (foot)
+      <input id="pawAngle" type="range" min="-80" max="80" value="12" />
+    </label>
+
+    <label>
+      Toe
+      <input id="toeAngle" type="range" min="-45" max="45" value="8" />
+    </label>
+
+    <label>
+      Tail base
+      <input id="tailBaseAngle" type="range" min="-30" max="30" value="0" />
+    </label>
+
+    <label>
+      Tail mid
+      <input id="tailMidAngle" type="range" min="-30" max="30" value="0" />
+    </label>
+
+    <label>
+      Head turn
+      <input id="headTurnAngle" type="range" min="-45" max="45" value="0" />
+    </label>
+
+    <label>
+      Head nod
+      <input id="headNodAngle" type="range" min="-30" max="30" value="0" />
+    </label>
+  </div>
+
+  <div class="buttons">
+    <button id="animOnBtn">Animation ON</button>
+    <button id="animOffBtn">Animation OFF</button>
+  </div>
+
+  <p>
+    Drag the mouse on the canvas to rotate. Shift+Click to trigger poke animation.
+  </p>
+  <p id="perfText">FPS: -- | Frame: -- ms</p>
+
+  <script src="lib/webgl-utils.js"></script>
+  <script src="lib/webgl-debug.js"></script>
+  <script src="lib/cuon-utils.js"></script>
+  <script src="lib/cuon-matrix.js"></script>
+  <script src="asgn2.js"></script>
+</body>
+</html>
