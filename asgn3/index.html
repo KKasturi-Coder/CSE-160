@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSE160 Asgn3 - Zombie Escape</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 24px 16px 40px;
+      background: #f4f6fa;
+      color: #1c1f24;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .page-head {
+      margin-bottom: 20px;
+    }
+
+    .page-head h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .tagline {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #5a6570;
+    }
+
+    .intro {
+      margin-bottom: 22px;
+      padding: 16px 18px;
+      background: #fff;
+      border: 1px solid #e2e6ec;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .intro p {
+      margin: 0 0 12px 0;
+      font-size: 0.9rem;
+      color: #2d3339;
+    }
+
+    .intro p:last-child {
+      margin-bottom: 0;
+    }
+
+    .intro kbd {
+      background: #eef1f5;
+      border: 1px solid #cfd6df;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 0.8rem;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e6ec;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .stage {
+      position: relative;
+      display: inline-block;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #c5ccd6;
+      background: #000;
+    }
+
+    #webgl {
+      display: block;
+      cursor: crosshair;
+    }
+
+    #crosshair {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      margin-top: -7px;
+      pointer-events: none;
+      color: #fff;
+      font-size: 18px;
+      line-height: 14px;
+      text-align: center;
+      text-shadow: 0 0 3px #000;
+    }
+
+    #status {
+      position: absolute;
+      left: 12px;
+      top: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      text-shadow: 0 0 4px #000, 0 0 4px #000;
+      color: #ffd84a;
+      pointer-events: none;
+    }
+
+    #fps {
+      position: absolute;
+      right: 12px;
+      top: 34px;
+      font-size: 13px;
+      color: #7fffa6;
+      text-shadow: 0 0 3px #000;
+      pointer-events: none;
+    }
+
+    #timeOfDay {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      font-size: 13px;
+      color: #bfe2ff;
+      text-shadow: 0 0 3px #000;
+      pointer-events: none;
+    }
+
+    #lockHint {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.55);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .help {
+      margin: 0;
+      padding: 12px 14px;
+      max-width: 100%;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #3d454d;
+      background: #fff;
+      border: 1px solid #e2e6ec;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .help kbd {
+      background: #eef1f5;
+      border: 1px solid #cfd6df;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 0.75rem;
+      color: #1c1f24;
+      margin: 0 1px;
+    }
+
+    .help .sep {
+      color: #9aa5b1;
+      margin: 0 6px;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Assignment 3: Zombie Escape</h1>
+      <p class="tagline">A first-person voxel maze with a dynamic day/night sky.</p>
+    </header>
+
+    <section class="intro">
+      <p>
+        <strong>Goal:</strong>
+        Explore a 32x32 voxel maze in first person and reach the floating diamond block to win.
+        A zombie patrols the maze &mdash; if it touches you, the run ends. Press
+        <kbd>R</kbd> to restart at any time.
+      </p>
+      <p>
+        <strong>Wow Factor &mdash; Dynamic Day / Night Cycle:</strong>
+        The sky color, sun, and moon all animate over a full day cycle, smoothly
+        blending between dawn, noon, dusk, and night. Ambient lighting shifts with
+        the time of day, so the maze feels like a real outdoor world. The current
+        phase is shown in the HUD; press <kbd>T</kbd> to fast-forward time at 6x
+        and watch a full day pass in seconds.
+      </p>
+    </section>
+
+    <div class="card">
+      <div class="stage">
+        <canvas id="webgl" width="900" height="600">
+          Your browser does not support canvas.
+        </canvas>
+        <div id="crosshair">+</div>
+        <div id="status">Find the diamond block to escape!</div>
+        <div id="timeOfDay">Morning</div>
+        <div id="fps">FPS: --</div>
+        <div id="lockHint">Click to capture mouse - WASD move - mouse look</div>
+      </div>
+    </div>
+
+    <p class="help">
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move
+      <span class="sep">|</span>
+      <kbd>Q</kbd>/<kbd>E</kbd> turn
+      <span class="sep">|</span>
+      Mouse look
+      <span class="sep">|</span>
+      <kbd>Left-Click</kbd> break block
+      <span class="sep">|</span>
+      <kbd>Right-Click</kbd> place block
+      <span class="sep">|</span>
+      <kbd>R</kbd> restart
+      <span class="sep">|</span>
+      <kbd>T</kbd> toggle 1x / 6x time
+      <span class="sep">|</span>
+      <kbd>Esc</kbd> release mouse
+    </p>
+  </div>
+
+  <script src="lib/webgl-utils.js"></script>
+  <script src="lib/webgl-debug.js"></script>
+  <script src="lib/cuon-utils.js"></script>
+  <script src="lib/cuon-matrix.js"></script>
+  <script src="camera.js"></script>
+  <script src="asgn3.js"></script>
+</body>
+</html>
