@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSE160 Assignment 5 - Phong Lighting</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0;
+      padding: 24px 16px 40px;
+      background: #f4f6fa;
+      color: #1c1f24;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .page-head h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    .tagline {
+      margin: 0 0 20px 0;
+      font-size: 0.95rem;
+      color: #5a6570;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e6ec;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .stage {
+      position: relative;
+      display: inline-block;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #c5ccd6;
+      background: #000;
+    }
+
+    #webgl {
+      display: block;
+      cursor: crosshair;
+    }
+
+    #crosshair {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      margin-top: -7px;
+      pointer-events: none;
+      color: #fff;
+      font-size: 18px;
+      line-height: 14px;
+      text-align: center;
+      text-shadow: 0 0 3px #000;
+    }
+
+    #timeOfDay {
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      font-size: 13px;
+      color: #bfe2ff;
+      text-shadow: 0 0 3px #000;
+      pointer-events: none;
+    }
+
+    #fps {
+      position: absolute;
+      right: 12px;
+      top: 34px;
+      font-size: 13px;
+      color: #7fffa6;
+      text-shadow: 0 0 3px #000;
+      pointer-events: none;
+    }
+
+    #lockHint {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.55);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #fff;
+      pointer-events: none;
+    }
+
+    .controls {
+      font-size: 0.88rem;
+    }
+
+    .controls h2 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+    }
+
+    .controls label {
+      display: block;
+      margin: 10px 0 4px 0;
+      color: #3d454d;
+    }
+
+    .controls input[type="range"] {
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    button {
+      padding: 6px 10px;
+      border: 1px solid #c5ccd6;
+      border-radius: 6px;
+      background: #eef1f5;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    button:hover {
+      background: #e2e8f0;
+    }
+
+    .help {
+      margin-top: 16px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: #3d454d;
+      background: #fff;
+      border: 1px solid #e2e6ec;
+      border-radius: 8px;
+    }
+
+    .help kbd {
+      background: #eef1f5;
+      border: 1px solid #cfd6df;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Assignment 5: Phong Lighting</h1>
+      <p class="tagline">
+        Simple world with Phong lighting, sphere, teapot OBJ, point + spot lights.
+      </p>
+    </header>
+
+    <div class="layout">
+      <div class="card">
+        <div class="stage">
+          <canvas id="webgl" width="900" height="600">
+            Your browser does not support canvas.
+          </canvas>
+          <div id="crosshair">+</div>
+          <div id="fps">FPS: --</div>
+          <div id="lockHint">Click to capture mouse — WASD move — mouse look</div>
+        </div>
+      </div>
+
+      <aside class="card controls">
+        <h2>Lighting</h2>
+        <div class="btn-row">
+          <button id="lightingBtn" type="button">Lighting ON</button>
+          <button id="normalVisBtn" type="button">Normals OFF</button>
+        </div>
+        <div class="btn-row">
+          <button id="pointLightBtn" type="button">Point ON</button>
+          <button id="spotLightBtn" type="button">Spot ON</button>
+        </div>
+
+        <label for="lightPosSlide">Point light position (slider overrides orbit)</label>
+        <input id="lightPosSlide" type="range" min="0" max="100" value="50" />
+
+        <label for="spotAimSlide">Spot aim angle</label>
+        <input id="spotAimSlide" type="range" min="0" max="100" value="50" />
+
+        <label>Light color</label>
+        <label for="lightRed">Red</label>
+        <input id="lightRed" type="range" min="0" max="100" value="100" />
+        <label for="lightGreen">Green</label>
+        <input id="lightGreen" type="range" min="0" max="100" value="100" />
+        <label for="lightBlue">Blue</label>
+        <input id="lightBlue" type="range" min="0" max="100" value="100" />
+      </aside>
+    </div>
+
+    <p class="help">
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move —
+      <kbd>Q</kbd>/<kbd>E</kbd> turn —
+      mouse look —
+      <kbd>R</kbd> reset spawn —
+      <kbd>Esc</kbd> release mouse.
+      Yellow cube = point light; gold cube = spotlight. Teapot loads from <code>teapot.obj</code> (use a local server).
+    </p>
+  </div>
+
+  <script src="lib/webgl-utils.js"></script>
+  <script src="lib/webgl-debug.js"></script>
+  <script src="lib/cuon-utils.js"></script>
+  <script src="lib/cuon-matrix.js"></script>
+  <script src="camera.js"></script>
+  <script src="Model.js"></script>
+  <script src="asgn5.js"></script>
+</body>
+</html>
